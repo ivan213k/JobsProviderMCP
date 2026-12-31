@@ -22,11 +22,14 @@ public class LinkedInJobsService(
 {
     private const string CacheKeySource = "linkedin";
 
-    public async Task<ListResponse<Job>> SearchAsync(JobSearchQuery query, CancellationToken cancellationToken = default) =>
-        await cache.GetOrSetAsync(
+    public async Task<ListResponse<Job>> SearchAsync(JobSearchQuery query, CancellationToken cancellationToken = default)
+    {
+        query.Validate();
+        return await cache.GetOrSetAsync(
             query.ToCacheKey(CacheKeySource),
             ct => SearchUncachedAsync(query, ct),
             token: cancellationToken);
+    }
 
     public async Task<Job?> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
         (await cache.TryGetAsync<Job>(Job.ToCacheKey(CacheKeySource, id), token: cancellationToken)).GetValueOrDefault();
