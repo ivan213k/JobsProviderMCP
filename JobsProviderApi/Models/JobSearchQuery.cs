@@ -64,5 +64,8 @@ public record JobSearchQuery(
     [property: Description(JobSearchQueryDescriptions.Take)]
     int Take = 100)
 {
+    public void Validate() =>
+        Validator.ValidateObject(this, new ValidationContext(this), validateAllProperties: true);
+
     public string ToCacheKey(string source) => $"{source}:{JsonSerializer.Serialize(this)}";
 }
